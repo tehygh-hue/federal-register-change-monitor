@@ -1,0 +1,39 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Federal Register documents",
+      "transformation": {
+        "fields": [
+          "publication_date",
+          "type",
+          "effective_on",
+          "comments_close_on",
+          "change_types",
+          "delay_signal",
+          "title",
+          "agencies",
+          "rin_ids",
+          "docket_ids",
+          "html_url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "publication_date": { "label": "Published", "format": "date" },
+          "type": { "label": "Type" },
+          "effective_on": { "label": "Effective", "format": "date" },
+          "comments_close_on": { "label": "Comments close", "format": "date" },
+          "change_types": { "label": "Changes" },
+          "delay_signal": { "label": "Delay signal" },
+          "title": { "label": "Title" },
+          "agencies": { "label": "Agencies" },
+          "rin_ids": { "label": "RIN" },
+          "docket_ids": { "label": "Docket" },
+          "html_url": { "label": "URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

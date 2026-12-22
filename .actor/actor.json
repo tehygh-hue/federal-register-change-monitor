@@ -1,0 +1,26 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "federal-register-change-monitor",
+  "title": "Federal Register Change Monitor — Effective-Date Diffs, Comment Deadlines & Delay/Correction Alerts",
+  "description": "Monitor the official FederalRegister.gov API (key-free, public domain) for new rules, proposed rules and notices. One normalized row per document with RIN-level effective-date and comment-deadline diffs against earlier documents and the previous run, delay / postponement / withdrawal / correction signals, days-to-effective and comment status, E.O. 12866 significance, CFR / docket / RIN identifiers and keyword filters. Incremental monitor mode (trackChanges / onlyNew) emits only new or changed documents for compliance, regulatory-affairs and legal teams.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start",
+    "generatedBy": "handoff-apify-actor-05"
+  },
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 600,
+    "memoryMbytes": 512
+  },
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 1024
+}

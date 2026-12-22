@@ -1,0 +1,159 @@
+{
+  "title": "Federal Register Change Monitor input",
+  "description": "Choose what to watch in the U.S. Federal Register (official key-free API at federalregister.gov). Filter by agency, document type, full-text term, CFR title, docket, RIN, E.O. 12866 significance and publication window, then narrow with include/exclude keywords. With 'Track changes' the Actor compares effective dates and comment deadlines per rulemaking family (RIN / docket) against earlier documents and the previous run, and emits only new or changed documents with change_types, previous values and delay/correction signals — ideal for a daily compliance schedule.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "agencies": {
+      "title": "Agencies (slugs)",
+      "type": "array",
+      "description": "Federal Register agency slugs to restrict results to (OR across entries), e.g. food-and-drug-administration, securities-and-exchange-commission, environmental-protection-agency, centers-for-medicare-medicaid-services, internal-revenue-service, occupational-safety-and-health-administration. Leave empty for all agencies.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["food-and-drug-administration", "securities-and-exchange-commission"]
+    },
+    "documentTypes": {
+      "title": "Document types",
+      "type": "array",
+      "description": "Document types to include (OR across entries): RULE (final rules), PRORULE (proposed rules), NOTICE, PRESDOC (presidential documents / executive orders). Display names such as 'Rule', 'Proposed Rule', 'Notice' and 'Presidential Document' are also accepted. Leave empty for all types.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["RULE", "PRORULE"]
+    },
+    "terms": {
+      "title": "Full-text search terms",
+      "type": "array",
+      "description": "One full-text query per entry (e.g. [\"artificial intelligence\", \"data privacy\"]). Each term is run as a separate Federal Register search and the results are merged (duplicates removed). Terms are AND-ed with agencies / documentTypes / significantOnly. Leave empty to collect the newest documents matching only the other filters.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["delay of effective date", "artificial intelligence"]
+    },
+    "cfrTitles": {
+      "title": "CFR titles",
+      "type": "array",
+      "description": "Code of Federal Regulations title numbers to restrict results to, e.g. [\"21\", \"29\"] (Title 21 = FDA, Title 29 = Labor). A single title is filtered by the API; multiple titles are filtered on the returned cfr_references.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["21"]
+    },
+    "dockets": {
+      "title": "Docket IDs",
+      "type": "array",
+      "description": "Docket identifiers to watch, e.g. [\"FDA-2025-N-1234\"] or [\"USCIS-2026-0595\"]. A single docket is filtered by the API; multiple dockets are filtered on the returned docket_ids (any match). Leave empty for all dockets.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["USCIS-2026-0595"]
+    },
+    "rinIds": {
+      "title": "RIN IDs (Regulation Identifier Numbers)",
+      "type": "array",
+      "description": "Watch specific rulemakings by RIN, e.g. [\"1615-AD28\", \"1903-AA24\"]. Filtered on the returned regulation_id_numbers (any match). RINs are also the primary 'rulemaking family' used to diff effective dates between an original rule and its later delay / correction notices. Leave empty for all RINs.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["1903-AA24"]
+    },
+    "significantOnly": {
+      "title": "E.O. 12866 significant rules only",
+      "type": "boolean",
+      "description": "When true, restrict to documents the agency marked significant under Executive Order 12866 (economically significant / other significant rules).",
+      "default": false
+    },
+    "keywords": {
+      "title": "Include keywords",
+      "type": "array",
+      "description": "Case-insensitive substring filter applied after collection: kept when ANY keyword appears in the title, abstract, action, dates text, topics, agency names/slugs, docket IDs, RINs, CFR references, citation or document number. Leave empty to keep everything.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["delay", "withdrawal", "effective date"]
+    },
+    "excludeKeywords": {
+      "title": "Exclude keywords",
+      "type": "array",
+      "description": "Drop a document when ANY of these case-insensitive keywords appears in the same text used by 'Include keywords'.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["meeting", "advisory committee"]
+    },
+    "lookbackHours": {
+      "title": "Lookback hours",
+      "type": "integer",
+      "description": "Only consider documents published within this many hours from now (UTC). Used when 'Since' is empty. Default 168 (7 days). Maximum 8760 (1 year).",
+      "default": 168,
+      "minimum": 1,
+      "maximum": 8760
+    },
+    "since": {
+      "title": "Since (date)",
+      "type": "string",
+      "description": "Optional explicit start publication date (YYYY-MM-DD, UTC). Overrides 'Lookback hours'.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "until": {
+      "title": "Until (date)",
+      "type": "string",
+      "description": "Optional explicit end publication date (YYYY-MM-DD, UTC). Defaults to today (UTC).",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxItems": {
+      "title": "Max documents to scan",
+      "type": "integer",
+      "description": "Cap on raw Federal Register documents pulled per run (newest first), before de-duplication and state filters. Default 200; maximum 2000.",
+      "default": 200,
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "trackChanges": {
+      "title": "Track changes (stateful monitor)",
+      "type": "boolean",
+      "description": "When true (default), the Actor remembers every document it has seen and every rulemaking family's latest effective date / comment deadline (named key-value store 'federal-register-change-monitor-state'). On later runs it emits only new documents and documents whose effective date or comment deadline moved, with change_types such as new, related_action, effective_date_changed, comment_deadline_changed, delay_notice and correction. Takes precedence over 'Only new'.",
+      "default": true
+    },
+    "onlyNew": {
+      "title": "Only new since the previous run",
+      "type": "boolean",
+      "description": "Used only when 'Track changes' is false: emit only documents whose document_number has not been delivered by an earlier run (state kept in the named key-value store). Change diffs are still annotated when multiple documents of the same RIN/docket appear in the window.",
+      "default": false
+    },
+    "delaySignalsOnly": {
+      "title": "Delay / withdrawal / correction signals only",
+      "type": "boolean",
+      "description": "When true, emit only documents flagged with a delay_signal (delay, postponement, extension, stay, suspension, withdrawal, rescission, vacatur, reopening, deferral, tolling) or a correction, or whose change_types include delay_notice / correction / effective_date_changed / comment_deadline_changed. Useful as a 'what got delayed or corrected this week' radar.",
+      "default": false
+    },
+    "requestDelaySecs": {
+      "title": "Delay between requests (seconds)",
+      "type": "number",
+      "description": "Minimum pause between Federal Register API requests. The Actor keeps at least 0.5 seconds between requests; 429/5xx responses are retried with exponential backoff (Retry-After honored).",
+      "default": 0.5,
+      "minimum": 0,
+      "maximum": 10
+    }
+  },
+  "required": []
+}
